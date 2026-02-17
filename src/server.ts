@@ -39,6 +39,7 @@ export function createServer(): McpServer {
 					law_revision_id: item.revision_info.law_revision_id,
 					law_title: item.revision_info.law_title,
 					category: item.revision_info.category,
+					...(item.sentences && { sentences: item.sentences }),
 				}));
 				return {
 					content: [

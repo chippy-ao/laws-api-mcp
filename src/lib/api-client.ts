@@ -7,6 +7,11 @@ export interface LawSearchResult {
 	items: LawSearchItem[];
 }
 
+export interface LawSearchSentence {
+	position: string;
+	text: string;
+}
+
 export interface LawSearchItem {
 	law_info: {
 		law_type: string;
@@ -20,6 +25,7 @@ export interface LawSearchItem {
 		abbrev: string;
 		category: string;
 	};
+	sentences?: LawSearchSentence[];
 }
 
 export interface LawContent {

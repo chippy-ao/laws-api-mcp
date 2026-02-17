@@ -102,6 +102,87 @@ describe("searchLaws", () => {
 		);
 	});
 
+	test("sentences情報が含まれるレスポンスをパースできる", async () => {
+		const mockResponse = new Response(
+			JSON.stringify({
+				total_count: 1,
+				sentence_count: 2,
+				next_offset: null,
+				items: [
+					{
+						law_info: {
+							law_type: "Act",
+							law_id: "123",
+							law_num: "法律第一号",
+						},
+						revision_info: {
+							law_revision_id: "rev-123",
+							law_title: "テスト法",
+							law_title_kana: "テストホウ",
+							abbrev: "",
+							category: "法律",
+						},
+						sentences: [
+							{
+								position: "mainprovision",
+								text: "これは<span>テスト</span>の条文です。",
+							},
+							{
+								position: "supplprovision",
+								text: "附則の<span>テスト</span>です。",
+							},
+						],
+					},
+				],
+			}),
+			{ status: 200 },
+		);
+
+		globalThis.fetch = mock(async () => mockResponse) as typeof fetch;
+
+		const result = await searchLaws("テスト");
+
+		expect(result.items[0].sentences).toHaveLength(2);
+		expect(result.items[0].sentences?.[0].position).toBe("mainprovision");
+		expect(result.items[0].sentences?.[0].text).toBe(
+			"これは<span>テスト</span>の条文です。",
+		);
+		expect(result.items[0].sentences?.[1].position).toBe("supplprovision");
+	});
+
+	test("sentences情報がない場合も正常にパースできる（後方互換）", async () => {
+		const mockResponse = new Response(
+			JSON.stringify({
+				total_count: 1,
+				sentence_count: 0,
+				next_offset: null,
+				items: [
+					{
+						law_info: {
+							law_type: "Act",
+							law_id: "123",
+							law_num: "法律第一号",
+						},
+						revision_info: {
+							law_revision_id: "rev-123",
+							law_title: "テスト法",
+							law_title_kana: "テストホウ",
+							abbrev: "",
+							category: "法律",
+						},
+					},
+				],
+			}),
+			{ status: 200 },
+		);
+
+		globalThis.fetch = mock(async () => mockResponse) as typeof fetch;
+
+		const result = await searchLaws("テスト");
+
+		expect(result.items[0].sentences).toBeUndefined();
+	});
+
 	test("APIエラー時に例外をスローする", async () => {
 		const mockResponse = new Response("Internal Server Error", {
 			status: 500,
