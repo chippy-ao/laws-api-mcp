@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { getLawContent, searchLaws } from "./lib/api-client.js";
+import { extractStructure } from "./lib/structure-parser.js";
 
 export function createServer(): McpServer {
 	const server = new McpServer({
@@ -98,6 +99,38 @@ export function createServer(): McpServer {
 						{
 							type: "text" as const,
 							text: `法令取得エラー: ${error instanceof Error ? error.message : String(error)}`,
+						},
+					],
+					isError: true,
+				};
+			}
+		},
+	);
+
+	server.tool(
+		"get_law_structure",
+		"法令の目次構造（編・章・節・条の一覧）を取得します。法令全文を取得してパースし、軽量な構造データとして返します。get_law_contentで部分取得する際のelm値を確認するのに便利です。",
+		{
+			law_id: z.string().describe("法令ID（law_revision_id）"),
+		},
+		async ({ law_id }) => {
+			try {
+				const result = await getLawContent(law_id);
+				const structure = extractStructure(result.law_full_text);
+				return {
+					content: [
+						{
+							type: "text" as const,
+							text: JSON.stringify(structure, null, 2),
+						},
+					],
+				};
+			} catch (error) {
+				return {
+					content: [
+						{
+							type: "text" as const,
+							text: `法令構造取得エラー: ${error instanceof Error ? error.message : String(error)}`,
 						},
 					],
 					isError: true,
