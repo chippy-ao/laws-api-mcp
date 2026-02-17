@@ -1,22 +1,22 @@
 {
-  "name": "laws-api-mcp",
-  "version": "1.0.0",
-  "type": "module",
-  "bin": {
-    "laws-api-mcp": "./src/index.ts"
-  },
-  "scripts": {
-    "start": "bun run src/index.ts",
-    "test": "bun test",
-    "lint": "biome check .",
-    "format": "biome format --write ."
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^1.9.0",
-    "@types/bun": "latest",
-    "typescript": "^5.5.0"
-  }
+	"name": "laws-api-mcp",
+	"version": "1.0.0",
+	"type": "module",
+	"bin": {
+		"laws-api-mcp": "./src/index.ts"
+	},
+	"scripts": {
+		"start": "bun run src/index.ts",
+		"test": "bun test",
+		"lint": "biome check .",
+		"format": "biome format --write ."
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.0.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^1.9.0",
+		"@types/bun": "latest",
+		"typescript": "^5.5.0"
+	}
 }
