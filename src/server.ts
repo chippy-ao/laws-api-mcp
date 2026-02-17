@@ -74,10 +74,16 @@ export function createServer(): McpServer {
 		"e-Gov法令APIを使って法令の全文を取得します。search_lawsで得たlaw_revision_idをlaw_idとして指定してください。",
 		{
 			law_id: z.string().describe("法令ID（law_revision_id）"),
+			elm: z
+				.string()
+				.optional()
+				.describe(
+					"取得する法令要素（例: Article_1, Chapter_2）。指定すると部分取得できる",
+				),
 		},
-		async ({ law_id }) => {
+		async ({ law_id, elm }) => {
 			try {
-				const result = await getLawContent(law_id);
+				const result = await getLawContent(law_id, elm);
 				return {
 					content: [
 						{

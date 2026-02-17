@@ -56,8 +56,14 @@ export async function searchLaws(
 	return response.json();
 }
 
-export async function getLawContent(lawId: string): Promise<LawContent> {
-	const response = await fetch(`${BASE_URL}/law_data/${lawId}`, {
+export async function getLawContent(
+	lawId: string,
+	elm?: string,
+): Promise<LawContent> {
+	const url = elm
+		? `${BASE_URL}/law_data/${lawId}?elm=${encodeURIComponent(elm)}`
+		: `${BASE_URL}/law_data/${lawId}`;
+	const response = await fetch(url, {
 		headers: { accept: "application/json" },
 	});
 	if (!response.ok) {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { searchLaws, getLawContent } from "../src/lib/api-client";
+import { getLawContent, searchLaws } from "../src/lib/api-client";
 
 describe("searchLaws", () => {
 	const originalFetch = globalThis.fetch;
@@ -36,11 +36,13 @@ describe("searchLaws", () => {
 
 		let capturedUrl = "";
 		let capturedHeaders: HeadersInit | undefined;
-		globalThis.fetch = mock(async (input: string | URL | Request, init?: RequestInit) => {
-			capturedUrl = input.toString();
-			capturedHeaders = init?.headers;
-			return mockResponse;
-		}) as typeof fetch;
+		globalThis.fetch = mock(
+			async (input: string | URL | Request, init?: RequestInit) => {
+				capturedUrl = input.toString();
+				capturedHeaders = init?.headers;
+				return mockResponse;
+			},
+		) as typeof fetch;
 
 		const result = await searchLaws("テスト");
 
@@ -140,11 +142,13 @@ describe("getLawContent", () => {
 
 		let capturedUrl = "";
 		let capturedHeaders: HeadersInit | undefined;
-		globalThis.fetch = mock(async (input: string | URL | Request, init?: RequestInit) => {
-			capturedUrl = input.toString();
-			capturedHeaders = init?.headers;
-			return mockResponse;
-		}) as typeof fetch;
+		globalThis.fetch = mock(
+			async (input: string | URL | Request, init?: RequestInit) => {
+				capturedUrl = input.toString();
+				capturedHeaders = init?.headers;
+				return mockResponse;
+			},
+		) as typeof fetch;
 
 		const result = await getLawContent("123");
 
@@ -153,6 +157,64 @@ describe("getLawContent", () => {
 		expect(result.law_info.law_id).toBe("123");
 		expect(result.revision_info.law_title).toBe("テスト法");
 		expect(result.law_full_text).toEqual({ content: "法令本文" });
+	});
+
+	test("elm指定時にクエリパラメータが付与される", async () => {
+		const mockResponse = new Response(
+			JSON.stringify({
+				law_info: {
+					law_type: "Act",
+					law_id: "123",
+					law_num: "法律第一号",
+				},
+				revision_info: {
+					law_revision_id: "rev-123",
+					law_title: "テスト法",
+				},
+				law_full_text: { content: "法令本文" },
+			}),
+			{ status: 200 },
+		);
+
+		let capturedUrl = "";
+		globalThis.fetch = mock(async (input: string | URL | Request) => {
+			capturedUrl = input.toString();
+			return mockResponse;
+		}) as typeof fetch;
+
+		await getLawContent("123", "Article_1");
+
+		expect(capturedUrl).toBe(
+			"https://laws.e-gov.go.jp/api/2/law_data/123?elm=Article_1",
+		);
+	});
+
+	test("elm未指定時はクエリパラメータなし（後方互換）", async () => {
+		const mockResponse = new Response(
+			JSON.stringify({
+				law_info: {
+					law_type: "Act",
+					law_id: "123",
+					law_num: "法律第一号",
+				},
+				revision_info: {
+					law_revision_id: "rev-123",
+					law_title: "テスト法",
+				},
+				law_full_text: { content: "法令本文" },
+			}),
+			{ status: 200 },
+		);
+
+		let capturedUrl = "";
+		globalThis.fetch = mock(async (input: string | URL | Request) => {
+			capturedUrl = input.toString();
+			return mockResponse;
+		}) as typeof fetch;
+
+		await getLawContent("123");
+
+		expect(capturedUrl).toBe("https://laws.e-gov.go.jp/api/2/law_data/123");
 	});
 
 	test("APIエラー時に例外をスローする", async () => {
